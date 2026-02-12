@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Hug Day, Mahisha!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .cursive {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .heart-filling {
+            transition: height 0.1s linear;
+        }
+
+        .floating-heart {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 3s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-500px) scale(1.5); opacity: 0; }
+        }
+
+        .pulse-slow {
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+
+    <!-- Background Elements -->
+    <div id="particles-container" class="fixed inset-0 pointer-events-none"></div>
+
+    <!-- Main Card -->
+    <main id="main-card" class="bg-white/80 backdrop-blur-md p-8 rounded-3xl shadow-2xl max-w-md w-full text-center relative z-10 transition-all duration-700">
+        
+        <header class="mb-6">
+            <h1 class="text-4xl md:text-5xl text-pink-600 cursive mb-2">Happy Hug Day</h1>
+            <h2 class="text-2xl text-pink-400 font-bold uppercase tracking-widest">Mahisha</h2>
+        </header>
+
+        <!-- The Interactive Hug Zone -->
+        <div class="relative w-48 h-48 mx-auto mb-8 cursor-pointer touch-none select-none" id="hug-zone">
+            <!-- Background Empty Heart -->
+            <div class="absolute inset-0 bg-pink-100 rounded-full flex items-center justify-center shadow-inner">
+                <svg class="w-32 h-32 text-pink-200 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+
+            <!-- Filling Heart -->
+            <div id="filling-heart" class="absolute bottom-8 left-8 right-8 bg-pink-500 origin-bottom scale-y-0 transition-transform duration-100 ease-linear rounded-t-full" style="height: 80%; mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'); mask-repeat: no-repeat; mask-position: bottom; mask-size: contain;">
+            </div>
+
+            <!-- Character Emojis -->
+            <div class="absolute inset-0 flex items-center justify-center text-6xl">
+                <span id="hug-emoji" class="transition-all duration-300">🤗</span>
+            </div>
+        </div>
+
+        <p id="instruction" class="text-gray-600 mb-6 font-semibold">
+            Hold the heart to give a <span class="text-pink-500 underline">virtual hug</span>!
+        </p>
+
+        <!-- Secret Message (Hidden initially) -->
+        <div id="secret-message" class="hidden space-y-4 animate-bounce">
+            <p class="text-pink-700 italic text-lg leading-relaxed cursive">
+                "Distance may keep us apart, but a hug from the heart travels a thousand miles. Since I can't be there to squeeze you tight right now, please accept this digital warmth, Mahisha!"
+            </p>
+            <div class="flex justify-center gap-2">
+                <span class="text-3xl">🧸</span>
+                <span class="text-3xl">💖</span>
+                <span class="text-3xl">🫂</span>
+            </div>
+        </div>
+
+        <!-- Button to Reset -->
+        <button id="reset-btn" class="hidden mt-6 px-6 py-2 bg-pink-500 text-white rounded-full hover:bg-pink-600 transition-colors">
+            Give another hug?
+        </button>
+
+    </main>
+
+    <footer class="mt-8 text-pink-700 font-bold opacity-80 z-10 text-center">
+        <p>Sending you 1,000,000% warmth today!</p>
+    </footer>
+
+    <script>
+        const hugZone = document.getElementById('hug-zone');
+        const fillingHeart = document.getElementById('filling-heart');
+        const emoji = document.getElementById('hug-emoji');
+        const instruction = document.getElementById('instruction');
+        const secretMessage = document.getElementById('secret-message');
+        const particlesContainer = document.getElementById('particles-container');
+        const resetBtn = document.getElementById('reset-btn');
+        const mainCard = document.getElementById('main-card');
+
+        let pressTimer;
+        let progress = 0;
+        let isComplete = false;
+
+        const startHug = (e) => {
+            if (isComplete) return;
+            e.preventDefault();
+            
+            emoji.innerText = '🫂';
+            emoji.style.transform = 'scale(1.2)';
+            
+            pressTimer = setInterval(() => {
+                progress += 2;
+                if (progress > 100) progress = 100;
+                
+                fillingHeart.style.transform = `scaleY(${progress / 100})`;
+                
+                if (progress % 10 === 0) createHeart();
+
+                if (progress >= 100) {
+                    completeHug();
+                }
+            }, 50);
+        };
+
+        const endHug = () => {
+            if (isComplete) return;
+            clearInterval(pressTimer);
+            if (progress < 100) {
+                progress = 0;
+                fillingHeart.style.transform = 'scaleY(0)';
+                emoji.innerText = '🤗';
+                emoji.style.transform = 'scale(1)';
+            }
+        };
+
+        const completeHug = () => {
+            isComplete = true;
+            clearInterval(pressTimer);
+            
+            emoji.innerText = '💖';
+            emoji.classList.add('pulse-slow');
+            instruction.innerHTML = '<span class="text-green-500 font-bold text-xl">Hug Transferred! ✅</span>';
+            
+            secretMessage.classList.remove('hidden');
+            resetBtn.classList.remove('hidden');
+            
+            for(let i=0; i<30; i++) {
+                setTimeout(createHeart, i * 50);
+            }
+            mainCard.classList.add('ring-4', 'ring-pink-300');
+        };
+
+        const createHeart = () => {
+            const heart = document.createElement('div');
+            heart.innerHTML = ['❤️', '💖', '🫂', '🌸', '✨'][Math.floor(Math.random() * 5)];
+            heart.className = 'floating-heart text-2xl';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '100vh';
+            heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            particlesContainer.appendChild(heart);
+            setTimeout(() => heart.remove(), 3000);
+        };
+
+        const reset = () => {
+            isComplete = false;
+            progress = 0;
+            fillingHeart.style.transform = 'scaleY(0)';
+            emoji.innerText = '🤗';
+            emoji.classList.remove('pulse-slow');
+            emoji.style.transform = 'scale(1)';
+            instruction.innerHTML = 'Hold the heart to give a <span class="text-pink-500 underline">virtual hug</span>!';
+            secretMessage.classList.add('hidden');
+            resetBtn.classList.add('hidden');
+            mainCard.classList.remove('ring-4', 'ring-pink-300');
+        };
+
+        hugZone.addEventListener('mousedown', startHug);
+        hugZone.addEventListener('touchstart', startHug);
+        window.addEventListener('mouseup', endHug);
+        window.addEventListener('touchend', endHug);
+        resetBtn.addEventListener('click', reset);
+
+        setInterval(() => {
+            if(!isComplete) {
+                const item = document.createElement('div');
+                item.innerHTML = '☁️';
+                item.className = 'fixed text-pink-200 pointer-events-none opacity-20';
+                item.style.left = Math.random() * 100 + 'vw';
+                item.style.top = '110vh';
+                item.style.transition = 'transform 10s linear';
+                document.body.appendChild(item);
+                setTimeout(() => item.style.transform = 'translateY(-120vh)', 100);
+                setTimeout(() => item.remove(), 11000);
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
